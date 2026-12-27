@@ -2,18 +2,21 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <limits>
 
 struct Expense {
     int id;
     std::string date;
     double amount;
-    std::string item;
+    std::string category;
+    std::string description;
 };
 
 int main() {
-    std::string input;
+    bool has_expense = false;
     Expense expense{};
     int choice = 0;
+    int next_id = 1;
 
     while (true) {
         std::cout << "\n--- EXPENSE TRACKER ---\n";
@@ -23,58 +26,65 @@ int main() {
         std::cout << "Choice: ";
 
         std::cin >> choice;
-        std::cin.ignore();
 
         switch (choice) {
-
             case 1: {
-                expense.id++;
+                expense.id = next_id;
 
-                std::cout << "Enter date, amount, item (comma separated): ";
-                std::getline(std::cin, input);
+                std::cout << "Enter date: ";
+                std::cin >> expense.date;
 
-                std::stringstream ss(input);
+                std::cout << "Enter amount: ";
+                std::string amount_input;
+                std::cin >> amount_input;
 
-                std::getline(ss, expense.date, ',');
-                ss >> expense.amount;
+                std::stringstream amount_stream(amount_input);
 
-                if (ss.fail()) {
+                if (!(amount_stream >> expense.amount) || // attempts to extract a double sucess 1
+                    (amount_stream >> std::ws, !amount_stream.eof())) {//executes 1st then 2nd
                     std::cout << "INVALID AMOUNT\n";
                     break;
                 }
 
-                ss.ignore();
-                std::getline(ss, expense.item);
-
-                if (expense.date.empty() || expense.item.empty()) {
-                    std::cout << "INCOMPLETE INPUT\n";
+                if (expense.amount <= 0) {
+                    std::cout << "NEGATIVE AMOUNT NOT ALLOWED\n";
                     break;
                 }
+
+                std::cout << "Enter category: ";
+                std::cin >> expense.category;
+
+                std::cout << "Enter description: ";
+                std::cin >> expense.description;
+
+                has_expense = true;
+                next_id++;
 
                 std::cout << "Expense added successfully!\n";
                 break;
             }
 
             case 2: {
+                if (!has_expense) {
+                    std::cout << "NO EXPENSE ADDED\n";
+                    break;
+                }
+
                 std::cout << "\n--- EXPENSE DETAILS ---\n";
                 std::cout << "ID: " << expense.id << '\n';
                 std::cout << "Date: " << expense.date << '\n';
                 std::cout << "Amount: " << expense.amount << '\n';
-                std::cout << "Item: " << expense.item << '\n';
+                std::cout << "Category: " << expense.category << '\n';
+                std::cout << "Description: " << expense.description << '\n';
                 break;
             }
 
-            case 3: {
+            case 3:
                 std::cout << "Goodbye!\n";
                 return 0;
-            }
 
-            default: {
+            default:
                 std::cout << "Invalid choice!\n";
-                break;
-            }
         }
     }
-
-    return 0;
 }

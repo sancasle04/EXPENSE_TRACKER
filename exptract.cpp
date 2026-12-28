@@ -21,7 +21,10 @@ int main() {
         std::cout << "\n--- EXPENSE TRACKER ---\n";
         std::cout << "1. Add Expense\n";
         std::cout << "2. Display Expense\n";
-        std::cout << "3. Exit\n";
+        std::cout << "3. SEARCH BY ID\n";
+        std::cout << "4. DELETE BY ID\n";
+        std::cout << "5. EXIT\n";
+        std::cout << "6. EXPENSE STATISTICS\n";
         std::cout << "Choice: ";
         std::cin >> choice;
 
@@ -144,6 +147,74 @@ int main() {
             case 5:
                 std::cout << "Goodbye!\n";
                 return 0;
+            
+            case 6:
+            {
+				if (expenses.empty())
+				{
+					std::cout<<"EMPTY CHART;";
+					break;
+				}
+				int choice_submenu;
+				
+				double avg=0;
+				double highest=expenses[0].amount;
+				double lowest=expenses[0].amount;
+				int cc=0;
+				int tsc=0;
+				while (true)
+				{
+					std::cout << "1.Total Expenses\n";
+                    std::cout << "2. Average Expense\n";
+                    std::cout << "3. Highest Expense\n";
+                    std::cout << "4. Lowest Expense\n";
+                    std::cout << "5. Category Count\n"; 
+                    std::cout << "6. Total Spending by Category\n"; 
+                    std::cout << "7. Back to Main Menu\n";
+                    std::cout << "ENTER CHOICE ";
+                    std::cin >> choice_submenu;
+                    double total=0;
+                    for(size_t i=0;i<expenses.size();i++)
+						      {
+								  
+								  total+=expenses[i].amount;
+							  }
+					avg = total/expenses.size();
+					
+					for(size_t i=1;i<expenses.size();i++)
+					{
+						if (lowest>expenses[i].amount)
+						{
+							lowest = expenses[i].amount;
+						}
+						if (highest < expenses[i].amount)
+						{
+							highest = expenses[i].amount;
+						}
+					
+					}
+							  
+                    switch(choice_submenu)
+                    {
+						case 1:
+						      std::cout<<"total "<<total;
+						      break;
+						      
+					    case 2:
+					         std::cout<<"average "<<avg;
+						     break;
+						
+						case 3:
+						     std::cout << "highest" << highest;
+						     break;
+						
+						case 4: std:cout << "Lowest" << lowest;
+						        break;
+					}
+                    
+                  
+				}
+			}
 
             default:
                 std::cout << "Invalid choice!\n";

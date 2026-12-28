@@ -1,8 +1,6 @@
-
 #include <iostream>
 #include <string>
 #include <sstream>
-#include <limits>
 
 struct Expense {
     int id;
@@ -13,22 +11,22 @@ struct Expense {
 };
 
 int main() {
-    bool has_expense = false;
-    Expense expense{};
+     
+    std::vector<Expense> expenses;
+    
     int choice = 0;
     int next_id = 1;
-
     while (true) {
         std::cout << "\n--- EXPENSE TRACKER ---\n";
         std::cout << "1. Add Expense\n";
         std::cout << "2. Display Expense\n";
         std::cout << "3. Exit\n";
         std::cout << "Choice: ";
-
         std::cin >> choice;
 
         switch (choice) {
             case 1: {
+				Expense expense{};
                 expense.id = next_id;
 
                 std::cout << "Enter date: ";
@@ -56,28 +54,31 @@ int main() {
 
                 std::cout << "Enter description: ";
                 std::cin >> expense.description;
-
-                has_expense = true;
+                expenses.push_back(expense);
                 next_id++;
-
                 std::cout << "Expense added successfully!\n";
                 break;
             }
 
-            case 2: {
-                if (!has_expense) {
-                    std::cout << "NO EXPENSE ADDED\n";
-                    break;
-                }
+           case 2: {
+			   if (expenses.empty()) 
+			   {
+				   std::cout << "No expenses found!\n";
+                   break;
+               }
 
-                std::cout << "\n--- EXPENSE DETAILS ---\n";
-                std::cout << "ID: " << expense.id << '\n';
-                std::cout << "Date: " << expense.date << '\n';
-                std::cout << "Amount: " << expense.amount << '\n';
-                std::cout << "Category: " << expense.category << '\n';
-                std::cout << "Description: " << expense.description << '\n';
-                break;
-            }
+               for (const Expense& ee : expenses) 
+               {
+				   std::cout << "\nID: " << ee.id;
+                   std::cout << "\nDate: " << ee.date;
+                   std::cout << "\nAmount: " << ee.amount;
+                   std::cout << "\nCategory: " << ee.category;
+                   std::cout << "\nDescription: " << ee.description;
+                   std::cout << "\n-------------------\n";
+               }
+               break;
+             }
+              
 
             case 3:
                 std::cout << "Goodbye!\n";

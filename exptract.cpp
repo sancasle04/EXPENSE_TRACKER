@@ -1,9 +1,13 @@
+```cpp
 #include <iostream>
 #include <string>
 #include <sstream>
 #include <vector>
+#include <unordered_set>
+#include <cstddef>
 
-struct Expense {
+struct Expense
+{
     int id;
     std::string date;
     double amount;
@@ -11,45 +15,58 @@ struct Expense {
     std::string description;
 };
 
-int main() {
-     
+int main()
+{
     std::vector<Expense> expenses;
-    
+
     int choice = 0;
     int next_id = 1;
-    while (true) {
-        std::cout << "\n--- EXPENSE TRACKER ---\n";
+
+    while (true)
+    {
+        std::cout << "\n========== EXPENSE TRACKER ==========\n";
         std::cout << "1. Add Expense\n";
-        std::cout << "2. Display Expense\n";
-        std::cout << "3. SEARCH BY ID\n";
-        std::cout << "4. DELETE BY ID\n";
-        std::cout << "5. EXIT\n";
-        std::cout << "6. EXPENSE STATISTICS\n";
+        std::cout << "2. Display Expenses\n";
+        std::cout << "3. Search by ID\n";
+        std::cout << "4. Delete by ID\n";
+        std::cout << "5. Exit\n";
+        std::cout << "6. Expense Statistics\n";
         std::cout << "Choice: ";
+
         std::cin >> choice;
 
-        switch (choice) {
-            case 1: {
-				Expense expense{};
+        switch (choice)
+        {
+            // ==================================
+            // 1. ADD EXPENSE
+            // ==================================
+
+            case 1:
+            {
+                Expense expense{};
+
                 expense.id = next_id;
 
                 std::cout << "Enter date: ";
                 std::cin >> expense.date;
 
                 std::cout << "Enter amount: ";
+
                 std::string amount_input;
                 std::cin >> amount_input;
 
                 std::stringstream amount_stream(amount_input);
 
-                if (!(amount_stream >> expense.amount) || // attempts to extract a double sucess 1
-                    (amount_stream >> std::ws, !amount_stream.eof())) {//executes 1st then 2nd
+                if (!(amount_stream >> expense.amount) ||
+                    (amount_stream >> std::ws, !amount_stream.eof()))
+                {
                     std::cout << "INVALID AMOUNT\n";
                     break;
                 }
 
-                if (expense.amount <= 0) {
-                    std::cout << "NEGATIVE AMOUNT NOT ALLOWED\n";
+                if (expense.amount <= 0)
+                {
+                    std::cout << "AMOUNT MUST BE GREATER THAN ZERO\n";
                     break;
                 }
 
@@ -58,166 +75,272 @@ int main() {
 
                 std::cout << "Enter description: ";
                 std::cin >> expense.description;
+
                 expenses.push_back(expense);
+
                 next_id++;
+
                 std::cout << "Expense added successfully!\n";
+
                 break;
             }
 
-           case 2: {
-			   if (expenses.empty()) 
-			   {
-				   std::cout << "No expenses found!\n";
-                   break;
-               }
+            // ==================================
+            // 2. DISPLAY EXPENSES
+            // ==================================
 
-               for (const Expense& ee : expenses) 
-               {
-				   std::cout << "\nID: " << ee.id;
-                   std::cout << "\nDate: " << ee.date;
-                   std::cout << "\nAmount: " << ee.amount;
-                   std::cout << "\nCategory: " << ee.category;
-                   std::cout << "\nDescription: " << ee.description;
-                   std::cout << "\n-------------------\n";
-               }
-               break;
-             }
-            case 3:
+            case 2:
             {
-				 if (expenses.empty()) 
-			   {
-				   std::cout << "No expenses found!\n";
-                   break;
-               }
-                int id;
-                std::cout<<"enter ID of the expense ";
-                std::cin>>id;
-                bool found = false;
-                
-               
+                if (expenses.empty())
+                {
+                    std::cout << "No expenses found!\n";
+                    break;
+                }
 
                 for (const Expense& ee : expenses)
                 {
-					if (id == ee.id)
-					{
-						std::cout << "\nID: " << ee.id;
+                    std::cout << "\nID: " << ee.id;
+                    std::cout << "\nDate: " << ee.date;
+                    std::cout << "\nAmount: " << ee.amount;
+                    std::cout << "\nCategory: " << ee.category;
+                    std::cout << "\nDescription: " << ee.description;
+                    std::cout << "\n-----------------------------\n";
+                }
+
+                break;
+            }
+
+            // ==================================
+            // 3. SEARCH BY ID
+            // ==================================
+
+            case 3:
+            {
+                if (expenses.empty())
+                {
+                    std::cout << "No expenses found!\n";
+                    break;
+                }
+
+                int id;
+
+                std::cout << "Enter ID of the expense: ";
+                std::cin >> id;
+
+                bool found = false;
+
+                for (const Expense& ee : expenses)
+                {
+                    if (id == ee.id)
+                    {
+                        std::cout << "\nID: " << ee.id;
                         std::cout << "\nDate: " << ee.date;
                         std::cout << "\nAmount: " << ee.amount;
                         std::cout << "\nCategory: " << ee.category;
                         std::cout << "\nDescription: " << ee.description;
-                        std::cout << "\n-------------------\n";
+                        std::cout << "\n-----------------------------\n";
+
                         found = true;
                         break;
                     }
-				}
-				if (!found)
-				{
-					std::cout<<"NOT FOUND";
-				}
-				break;
-			}
+                }
+
+                if (!found)
+                {
+                    std::cout << "EXPENSE NOT FOUND\n";
+                }
+
+                break;
+            }
+
             case 4:
             {
-				if (expenses.empty()) 
-			   {
-				   std::cout << "No expenses found!\n";
-                   break;
-               }
-               
-                int id;
-                std::cout<<"ENTER THE ID to delete ";
-                std::cin>>id;
-                bool found = false;
-                for (std::size_t i=0;i<expenses.size();i++)
+                if (expenses.empty())
                 {
-					if (id == expenses[i].id)
-					{
-						expenses.erase(expenses.begin() + i);
-                        std::cout<<"DELETED";
+                    std::cout << "No expenses found!\n";
+                    break;
+                }
+
+                int id;
+
+                std::cout << "Enter ID to delete: ";
+                std::cin >> id;
+
+                bool found = false;
+
+                for (std::size_t i = 0; i < expenses.size(); i++)
+                {
+                    if (id == expenses[i].id)
+                    {
+                        expenses.erase(expenses.begin() + i);
+
+                        std::cout << "EXPENSE DELETED SUCCESSFULLY\n";
+
                         found = true;
                         break;
-					}
-				}
-				if (!found)
-				{
-					std::cout<<"The id is not in the array";
-				}
-				break;
-			}
+                    }
+                }
+
+                if (!found)
+                {
+                    std::cout << "ID NOT FOUND\n";
+                }
+
+                break;
+            }
+
             case 5:
+            {
                 std::cout << "Goodbye!\n";
                 return 0;
-            
+            }
             case 6:
             {
-				if (expenses.empty())
-				{
-					std::cout<<"EMPTY CHART;";
-					break;
-				}
-				int choice_submenu;
-				
-				double avg=0;
-				double highest=expenses[0].amount;
-				double lowest=expenses[0].amount;
-				int cc=0;
-				int tsc=0;
-				while (true)
-				{
-					std::cout << "1.Total Expenses\n";
+                if (expenses.empty())
+                {
+                    std::cout << "NO EXPENSES AVAILABLE!\n";
+                    break;
+                }
+
+                int choice_submenu;
+
+                while (true)
+                {
+                    std::cout << "\n========== EXPENSE STATISTICS ==========\n";
+                    std::cout << "1. Total Expenses\n";
                     std::cout << "2. Average Expense\n";
                     std::cout << "3. Highest Expense\n";
                     std::cout << "4. Lowest Expense\n";
-                    std::cout << "5. Category Count\n"; 
-                    std::cout << "6. Total Spending by Category\n"; 
+                    std::cout << "5. Category Count\n";
+                    std::cout << "6. Total Spending by Category\n";
                     std::cout << "7. Back to Main Menu\n";
-                    std::cout << "ENTER CHOICE ";
+
+                    std::cout << "Enter choice: ";
                     std::cin >> choice_submenu;
-                    double total=0;
-                    for(size_t i=0;i<expenses.size();i++)
-						      {
-								  
-								  total+=expenses[i].amount;
-							  }
-					avg = total/expenses.size();
-					
-					for(size_t i=1;i<expenses.size();i++)
-					{
-						if (lowest>expenses[i].amount)
-						{
-							lowest = expenses[i].amount;
-						}
-						if (highest < expenses[i].amount)
-						{
-							highest = expenses[i].amount;
-						}
-					
-					}
-							  
-                    switch(choice_submenu)
+
+                    if (choice_submenu == 7)
                     {
-						case 1:
-						      std::cout<<"total "<<total;
-						      break;
-						      
-					    case 2:
-					         std::cout<<"average "<<avg;
-						     break;
-						
-						case 3:
-						     std::cout << "highest" << highest;
-						     break;
-						
-						case 4: std:cout << "Lowest" << lowest;
-						        break;
-					}
-                    
+                        break;
+                    }
+                    double total = 0;
+
+                    for (std::size_t i = 0; i < expenses.size(); i++)
+                    {
+                        total += expenses[i].amount;
+                    }
+
+
+                    double avg = total / expenses.size();
+
+
+                    double highest = expenses[0].amount;
+                    double lowest = expenses[0].amount;
+
+                    for (std::size_t i = 1; i < expenses.size(); i++)
+                    {
+                        if (expenses[i].amount > highest)
+                        {
+                            highest = expenses[i].amount;
+                        }
+
+                        if (expenses[i].amount < lowest)
+                        {
+                            lowest = expenses[i].amount;
+                        }
+                    }
+
                   
-				}
-			}
+
+                    std::unordered_set<std::string> cc;
+
+                    for (std::size_t i = 0; i < expenses.size(); i++)
+                    {
+                        cc.insert(expenses[i].category);
+                    }
+
+                   
+                    switch (choice_submenu)
+                    {
+                    
+
+                        case 1:
+                        {
+                            std::cout << "Total Expenses: " << total << "\n";
+                            break;
+                        }
+
+                      
+
+                        case 2:
+                        {
+                            std::cout << "Average Expense: " << avg << "\n";
+                            break;
+                        }
+
+                    
+
+                        case 3:
+                        {
+                            std::cout << "Highest Expense: " << highest << "\n";
+                            break;
+                        }
+
+                      
+
+                        case 4:
+                        {
+                            std::cout << "Lowest Expense: " << lowest << "\n";
+                            break;
+                        }
+
+                        case 5:
+                        {
+                            std::cout << "Category Count: " << cc.size() << "\n";
+                            break;
+                        }
+
+                        case 6:
+                        {
+                            std::cout << "\nCategory\tTotal Spending\n";
+                            std::cout << "-----------------------------\n";
+
+                            for (const std::string& cy : cc)
+                            {
+                                double value = 0;
+
+                                for (std::size_t i = 0; i < expenses.size(); i++)
+                                {
+                                    if (cy == expenses[i].category)
+                                    {
+                                        value += expenses[i].amount;
+                                    }
+                                }
+
+                                std::cout << cy << "\t\t" << value << "\n";
+                            }
+
+                            break;
+                        }
+
+                        default:
+                        {
+                            std::cout << "INVALID SUBMENU CHOICE!\n";
+                            break;
+                        }
+                    }
+                }
+
+                break;
+            }
 
             default:
-                std::cout << "Invalid choice!\n";
+            {
+                std::cout << "INVALID CHOICE!\n";
+                break;
+            }
         }
     }
+
+    return 0;
 }
+```

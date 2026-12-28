@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <vector>
 
 struct Expense {
     int id;
@@ -78,9 +79,69 @@ int main() {
                }
                break;
              }
-              
-
             case 3:
+            {
+				 if (expenses.empty()) 
+			   {
+				   std::cout << "No expenses found!\n";
+                   break;
+               }
+                int id;
+                std::cout<<"enter ID of the expense ";
+                std::cin>>id;
+                bool found = false;
+                
+               
+
+                for (const Expense& ee : expenses)
+                {
+					if (id == ee.id)
+					{
+						std::cout << "\nID: " << ee.id;
+                        std::cout << "\nDate: " << ee.date;
+                        std::cout << "\nAmount: " << ee.amount;
+                        std::cout << "\nCategory: " << ee.category;
+                        std::cout << "\nDescription: " << ee.description;
+                        std::cout << "\n-------------------\n";
+                        found = true;
+                        break;
+                    }
+				}
+				if (!found)
+				{
+					std::cout<<"NOT FOUND";
+				}
+				break;
+			}
+            case 4:
+            {
+				if (expenses.empty()) 
+			   {
+				   std::cout << "No expenses found!\n";
+                   break;
+               }
+               
+                int id;
+                std::cout<<"ENTER THE ID to delete ";
+                std::cin>>id;
+                bool found = false;
+                for (std::size_t i=0;i<expenses.size();i++)
+                {
+					if (id == expenses[i].id)
+					{
+						expenses.erase(expenses.begin() + i);
+                        std::cout<<"DELETED";
+                        found = true;
+                        break;
+					}
+				}
+				if (!found)
+				{
+					std::cout<<"The id is not in the array";
+				}
+				break;
+			}
+            case 5:
                 std::cout << "Goodbye!\n";
                 return 0;
 

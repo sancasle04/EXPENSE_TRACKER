@@ -51,7 +51,8 @@ Expense()
 {amount =0;
 id = 0;}
 Expense(int inputId, double inputAmount)
-{setAmount(inputAmount);
+{amount =0;
+setAmount(inputAmount);
 setId(inputId);}
 };
 int cin_check(std::string& choicestream)
@@ -140,6 +141,7 @@ int main()
 			expense.setAmount(amount_value);
 
 			std::string category_input;
+			std::cout << "Enter Categoy: ";
             std::cin >> category_input;
             expense.setCategory(category_input);
 
@@ -151,6 +153,9 @@ int main()
 			expenses.push_back(expense);
 			next_id++;
 			std::cout << "Expense added successfully!\n";
+			std::cin.ignore(
+    std::numeric_limits<std::streamsize>::max(), '\n'
+);
 			break;
 		}
 
@@ -194,18 +199,21 @@ int main()
 
 			std::cout << "Enter ID of the expense: ";
 			std::cin >> id;
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			
+			
 
 			bool found = false;
 
 			for (const Expense& ee : expenses)
 			{
-				if (id == ee.id)
+				if (id == ee.getId())
 				{
-					std::cout << "\nID: " << ee.id;
-					std::cout << "\nDate: " << ee.date;
-					std::cout << "\nAmount: " << ee.amount;
-					std::cout << "\nCategory: " << ee.category;
-					std::cout << "\nDescription: " << ee.description;
+					std::cout << "\nID: " << ee.getId();
+					std::cout << "\nDate: " << ee.getDate();
+					std::cout << "\nAmount: " << ee.getAmount();
+					std::cout << "\nCategory: " << ee.getCategory();
+					std::cout << "\nDescription: " << ee.getDescription();
 					std::cout << "\n-----------------------------\n";
 
 					found = true;
@@ -220,7 +228,6 @@ int main()
 
 			break;
 		}
-
 		case 4:
 		{
 			if (expenses.empty())
@@ -233,12 +240,13 @@ int main()
 
 			std::cout << "Enter ID to delete: ";
 			std::cin >> id;
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
 			bool found = false;
 
 			for (std::size_t i = 0; i < expenses.size(); i++)
 			{
-				if (id == expenses[i].id)
+				if (id == expenses[i].getId())
 				{
 					expenses.erase(expenses.begin() + i);
 
@@ -275,7 +283,7 @@ int main()
 
 			for (i = 0; i < expenses.size(); i++)
 			{
-				if (id == expenses[i].id)
+				if (id == expenses[i].getId())
 				{
 					// Temporary variables
 					std::string date_new;
@@ -316,13 +324,12 @@ int main()
 					std::getline(std::cin, description_new);
 
 					// Commit update only after successful input
-					expenses[i].date = date_new;
-					expenses[i].amount = amount_new;
-					expenses[i].category = category_new;
-					expenses[i].description = description_new;
+					expenses[i].setDate(date_new);
+					expenses[i].setAmount(amount_new);
+					expenses[i].setCategory(category_new);
+					expenses[i].setDescription(description_new);
 
 					std::cout << "EXPENSE UPDATED SUCCESSFULLY!\n";
-
 					break;
 				}
 			}
@@ -372,26 +379,26 @@ int main()
 
 				for (std::size_t i = 0; i < expenses.size(); i++)
 				{
-					total += expenses[i].amount;
+					total += expenses[i].getAmount();
 				}
 
 
 				double avg = total / expenses.size();
 
 
-				double highest = expenses[0].amount;
-				double lowest = expenses[0].amount;
+				double highest = expenses[0].getAmount();
+				double lowest = expenses[0].getAmount();
 
 				for (std::size_t i = 1; i < expenses.size(); i++)
 				{
-					if (expenses[i].amount > highest)
+					if (expenses[i].getAmount() > highest)
 					{
-						highest = expenses[i].amount;
+						highest = expenses[i].getAmount();
 					}
 
-					if (expenses[i].amount < lowest)
+					if (expenses[i].getAmount()<lowest)
 					{
-						lowest = expenses[i].amount;
+						lowest = expenses[i].getAmount();
 					}
 				}
 
@@ -401,10 +408,8 @@ int main()
 
 				for (std::size_t i = 0; i < expenses.size(); i++)
 				{
-					cc.insert(expenses[i].category);
+					cc.insert(expenses[i].getCategory());
 				}
-
-
 				switch (choice_submenu)
 				{
 
@@ -456,9 +461,9 @@ int main()
 
 						for (std::size_t i = 0; i < expenses.size(); i++)
 						{
-							if (cy == expenses[i].category)
+							if (cy == expenses[i].getCategory())
 							{
-								value += expenses[i].amount;
+								value += expenses[i].getAmount();
 							}
 						}
 
@@ -475,10 +480,8 @@ int main()
 				}
 				}
 			}
-
 			break;
 		}
-
 		default:
 		{
 			std::cout << "INVALID CHOICE!\n";

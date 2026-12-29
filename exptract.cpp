@@ -1,10 +1,10 @@
-```cpp
 #include <iostream>
 #include <string>
 #include <sstream>
 #include <vector>
 #include <unordered_set>
 #include <cstddef>
+#include <limits>
 
 struct Expense
 {
@@ -14,11 +14,25 @@ struct Expense
     std::string category;
     std::string description;
 };
+int cin_check(std::string& choicestream)
+{
+	int choices = 0;
+	std::stringstream cinchecker(choicestream);
+	if(!(cinchecker >> choices) ||
+          (cinchecker >> std::ws, !cinchecker.eof()))
+	{
+		std::cout<<"INVALID I/P";
+		return 0;
+	}
+	else{
+	return choices;
+}}
 
 int main()
 {
     std::vector<Expense> expenses;
 
+    std::string choicestream;
     int choice = 0;
     int next_id = 1;
 
@@ -33,7 +47,10 @@ int main()
         std::cout << "6. Expense Statistics\n";
         std::cout << "Choice: ";
 
-        std::cin >> choice;
+        std::getline(std::cin,choicestream);
+	    choice = cin_check(choicestream);
+	    if (!choice){continue;}
+		
 
         switch (choice)
         {
@@ -343,4 +360,4 @@ int main()
 
     return 0;
 }
-```
+

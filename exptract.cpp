@@ -50,10 +50,163 @@ double getAmount() const
 Expense()
 {amount =0;
 id = 0;}
+
 Expense(int inputId, double inputAmount)
 {amount =0;
-setAmount(inputAmount);
+	setAmount(inputAmount);
 setId(inputId);}
+};
+
+class ExpenseManager
+{
+private:
+std::vector<Expense> expenses;
+
+public:
+void add_expense(const Expense& expense)
+{
+	expenses.push_back(expense);
+}
+void display_expense() const
+{
+	if (expenses.empty())
+	{
+		std::cout<<"EMPTY LIST";
+		return;
+	}
+	for (const Expense& ee : expenses)
+			{
+				std::cout << "\nID: " << ee.getId();
+				std::cout << "\nDate: " << ee.getDate();
+				std::cout << "\nAmount: " << ee.getAmount();
+				std::cout << "\nCategory: " << ee.getCategory();
+				std::cout << "\nDescription: " << ee.getDescription();
+				std::cout << "\n-----------------------------\n";
+			}
+}
+void searchIds(int id)
+{
+	if (expenses.empty())
+	{
+		std::cout<<"EMPTY LIST";
+		return;
+	}
+	bool found = false;
+	for (const Expense& ee : expenses)
+	{if (id == ee.getId())
+	 {
+		 std::cout << "\nID: " << ee.getId();
+	  std::cout << "\nDate: " << ee.getDate();
+	  std::cout << "\nAmount: " << ee.getAmount();
+	  std::cout << "\nCategory: " << ee.getCategory();
+	  std::cout << "\nDescription: " << ee.getDescription();
+	  std::cout << "\n-----------------------------\n";
+      found = true;
+	  break;
+				}
+			}
+
+			if (!found)
+			{
+				std::cout << "EXPENSE NOT FOUND\n";
+			}
+
+			return;
+		
+}
+void deleteIds(int id)
+{
+	if (expenses.empty())
+	{
+		std::cout<<"EMPTY LIST";
+		return;
+	}
+	bool found = false;
+	for (std::size_t i = 0; i < expenses.size(); i++)
+	{
+		if (id == expenses[i].getId())
+		{
+			expenses.erase(expenses.begin() + i);
+			std::cout << "EXPENSE DELETED SUCCESSFULLY\n";
+			found = true;
+			break;
+		}
+	}
+	if (!found)
+	{
+		std::cout << "ID NOT FOUND\n";
+	}
+	return;
+	
+}
+void updateIds(int id)
+{
+	if (expenses.empty())
+{
+    std::cout << "EMPTY LIST\n";
+    return;
+}
+	std::size_t i = 0;
+	for (i = 0; i < expenses.size(); i++)
+	{
+		if (id == expenses[i].getId())
+		{
+					// Temporary variables
+					std::string date_new;
+					std::string category_new;
+					std::string description_new;
+					std::string amount_input;
+					double amount_new = 0;
+
+					// Collect new date
+					std::cout << "NEW DATE: ";
+					std::getline(std::cin, date_new);
+
+					// Collect and validate amount
+					std::cout << "NEW AMOUNT: ";
+					std::getline(std::cin, amount_input);
+
+					std::stringstream amount_stream(amount_input);
+
+					if (!(amount_stream >> amount_new) ||
+					        (amount_stream >> std::ws, !amount_stream.eof()))
+					{
+						std::cout << "INVALID AMOUNT\n";
+						return;
+					}
+
+					if (amount_new <= 0)
+					{
+						std::cout << "AMOUNT MUST BE GREATER THAN ZERO\n";
+						return;
+					}
+
+					// Collect category
+					std::cout << "NEW CATEGORY: ";
+					std::getline(std::cin, category_new);
+
+					// Collect description
+					std::cout << "NEW DESCRIPTION: ";
+					std::getline(std::cin, description_new);
+
+					// Commit update only after successful input
+					expenses[i].setDate(date_new);
+					expenses[i].setAmount(amount_new);
+					expenses[i].setCategory(category_new);
+					expenses[i].setDescription(description_new);
+
+					std::cout << "EXPENSE UPDATED SUCCESSFULLY!\n";
+					return;
+				}
+			}
+
+			if (i == expenses.size())
+			{
+				std::cout << "NO SUCH ID\n";
+			}
+
+			return;
+}
 };
 int cin_check(std::string& choicestream)
 {
@@ -69,15 +222,10 @@ int cin_check(std::string& choicestream)
 		return choices;
 	}
 }
-
-bool empty0(const std::vector<Expense>& expenses)
-{
-	return expenses.empty();
-}
-
 int main()
 {
-    std::vector<Expense> expenses;
+	Expense expense{};
+	ExpenseManager manager;
 	std::string choicestream;
 	int choice = 0;
 	int next_id = 1;
@@ -109,8 +257,6 @@ int main()
 
 		case 1:
 		{
-			Expense expense{};
-
 			expense.setId(next_id);
 
 			std::cout << "Enter date: ";
@@ -149,8 +295,8 @@ int main()
 			std::string description_input;
             std::cin >> description_input;
             expense.setDescription(description_input);
-            
-			expenses.push_back(expense);
+            manager.add_expense(expense);
+			
 			next_id++;
 			std::cout << "Expense added successfully!\n";
 			std::cin.ignore(
@@ -165,21 +311,7 @@ int main()
 
 		case 2:
 		{
-			if (empty0(expenses)) {
-				break;
-			}
-
-
-			for (const Expense& ee : expenses)
-			{
-				std::cout << "\nID: " << ee.getId();
-				std::cout << "\nDate: " << ee.getDate();
-				std::cout << "\nAmount: " << ee.getAmount();
-				std::cout << "\nCategory: " << ee.getCategory();
-				std::cout << "\nDescription: " << ee.getDescription();
-				std::cout << "\n-----------------------------\n";
-			}
-
+			manager.display_expense();
 			break;
 		}
 
@@ -189,157 +321,34 @@ int main()
 
 		case 3:
 		{
-			if (expenses.empty())
-			{
-				std::cout << "No expenses found!\n";
-				break;
-			}
 
 			int id;
 
 			std::cout << "Enter ID of the expense: ";
 			std::cin >> id;
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			manager.searchIds(id);
 			
-			
-
-			bool found = false;
-
-			for (const Expense& ee : expenses)
-			{
-				if (id == ee.getId())
-				{
-					std::cout << "\nID: " << ee.getId();
-					std::cout << "\nDate: " << ee.getDate();
-					std::cout << "\nAmount: " << ee.getAmount();
-					std::cout << "\nCategory: " << ee.getCategory();
-					std::cout << "\nDescription: " << ee.getDescription();
-					std::cout << "\n-----------------------------\n";
-
-					found = true;
-					break;
-				}
-			}
-
-			if (!found)
-			{
-				std::cout << "EXPENSE NOT FOUND\n";
-			}
-
-			break;
 		}
 		case 4:
 		{
-			if (expenses.empty())
-			{
-				std::cout << "No expenses found!\n";
-				break;
-			}
-
 			int id;
 
 			std::cout << "Enter ID to delete: ";
 			std::cin >> id;
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-			bool found = false;
-
-			for (std::size_t i = 0; i < expenses.size(); i++)
-			{
-				if (id == expenses[i].getId())
-				{
-					expenses.erase(expenses.begin() + i);
-
-					std::cout << "EXPENSE DELETED SUCCESSFULLY\n";
-
-					found = true;
-					break;
-				}
-			}
-
-			if (!found)
-			{
-				std::cout << "ID NOT FOUND\n";
-			}
-
-			break;
+            manager.deleteIds(id);
+			
 		}
 		case 5:
 		{
-			if (expenses.empty())
-			{
-				std::cout << "NO EXPENSES AVAILABLE!\n";
-				break;
-			}
 
 			int id = 0;
 
 			std::cout << "ENTER THE ID: ";
 			std::cin >> id;
-
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-			std::size_t i = 0;
-
-			for (i = 0; i < expenses.size(); i++)
-			{
-				if (id == expenses[i].getId())
-				{
-					// Temporary variables
-					std::string date_new;
-					std::string category_new;
-					std::string description_new;
-					std::string amount_input;
-					double amount_new = 0;
-
-					// Collect new date
-					std::cout << "NEW DATE: ";
-					std::getline(std::cin, date_new);
-
-					// Collect and validate amount
-					std::cout << "NEW AMOUNT: ";
-					std::getline(std::cin, amount_input);
-
-					std::stringstream amount_stream(amount_input);
-
-					if (!(amount_stream >> amount_new) ||
-					        (amount_stream >> std::ws, !amount_stream.eof()))
-					{
-						std::cout << "INVALID AMOUNT\n";
-						break;
-					}
-
-					if (amount_new <= 0)
-					{
-						std::cout << "AMOUNT MUST BE GREATER THAN ZERO\n";
-						break;
-					}
-
-					// Collect category
-					std::cout << "NEW CATEGORY: ";
-					std::getline(std::cin, category_new);
-
-					// Collect description
-					std::cout << "NEW DESCRIPTION: ";
-					std::getline(std::cin, description_new);
-
-					// Commit update only after successful input
-					expenses[i].setDate(date_new);
-					expenses[i].setAmount(amount_new);
-					expenses[i].setCategory(category_new);
-					expenses[i].setDescription(description_new);
-
-					std::cout << "EXPENSE UPDATED SUCCESSFULLY!\n";
-					break;
-				}
-			}
-
-			if (i == expenses.size())
-			{
-				std::cout << "NO SUCH ID\n";
-			}
-
-			break;
+            manager.updateIds(id);
 		}
 
 		case 6:
@@ -348,13 +357,6 @@ int main()
 			return 0;
 		}
 		case 7:
-		{
-			if (expenses.empty())
-			{
-				std::cout << "NO EXPENSES AVAILABLE!\n";
-				break;
-			}
-
 			int choice_submenu;
 
 			while (true)

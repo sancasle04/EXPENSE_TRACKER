@@ -6,13 +6,53 @@
 #include <cstddef>
 #include <limits>
 
-struct Expense
+class Expense
 {
+private:
 	int id;
 	std::string date;
 	double amount;
 	std::string category;
 	std::string description;
+	
+public:
+
+int getId() const
+{return id;}
+
+std::string getDate() const
+{return date;}
+
+void setDate(std::string inputDate)
+{date = inputDate;}
+
+void setCategory(std::string inputCategory)
+{category = inputCategory;}
+
+std::string getCategory() const
+{return category;}
+
+void setDescription(std::string inputDescription)
+{description = inputDescription;}
+
+std::string getDescription() const
+{return description;}
+
+void setId(int set_id)
+{id = set_id;}
+
+ void setAmount(double value)
+ {if(value>0){amount = value;}}
+ 
+double getAmount() const
+{return amount;}
+
+Expense()
+{amount =0;
+id = 0;}
+Expense(int inputId, double inputAmount)
+{setAmount(inputAmount);
+setId(inputId);}
 };
 int cin_check(std::string& choicestream)
 {
@@ -36,8 +76,7 @@ bool empty0(const std::vector<Expense>& expenses)
 
 int main()
 {
-	std::vector<Expense> expenses;
-
+    std::vector<Expense> expenses;
 	std::string choicestream;
 	int choice = 0;
 	int next_id = 1;
@@ -71,43 +110,47 @@ int main()
 		{
 			Expense expense{};
 
-			expense.id = next_id;
+			expense.setId(next_id);
 
 			std::cout << "Enter date: ";
-			std::cin >> expense.date;
+			std::string date_input;
+            std::cin >> date_input;
+            expense.setDate(date_input);
+			
 
 			std::cout << "Enter amount: ";
-
+            double amount_value=0;
 			std::string amount_input;
 			std::cin >> amount_input;
 
 			std::stringstream amount_stream(amount_input);
 
-			if (!(amount_stream >> expense.amount) ||
+			if (!(amount_stream >> amount_value) ||
 			        (amount_stream >> std::ws, !amount_stream.eof()))
 			{
 				std::cout << "INVALID AMOUNT\n";
 				break;
 			}
 
-			if (expense.amount <= 0)
+			if (amount_value <= 0)
 			{
 				std::cout << "AMOUNT MUST BE GREATER THAN ZERO\n";
 				break;
 			}
+			expense.setAmount(amount_value);
 
-			std::cout << "Enter category: ";
-			std::cin >> expense.category;
+			std::string category_input;
+            std::cin >> category_input;
+            expense.setCategory(category_input);
 
 			std::cout << "Enter description: ";
-			std::cin >> expense.description;
-
+			std::string description_input;
+            std::cin >> description_input;
+            expense.setDescription(description_input);
+            
 			expenses.push_back(expense);
-
 			next_id++;
-
 			std::cout << "Expense added successfully!\n";
-
 			break;
 		}
 
@@ -124,11 +167,11 @@ int main()
 
 			for (const Expense& ee : expenses)
 			{
-				std::cout << "\nID: " << ee.id;
-				std::cout << "\nDate: " << ee.date;
-				std::cout << "\nAmount: " << ee.amount;
-				std::cout << "\nCategory: " << ee.category;
-				std::cout << "\nDescription: " << ee.description;
+				std::cout << "\nID: " << ee.getId();
+				std::cout << "\nDate: " << ee.getDate();
+				std::cout << "\nAmount: " << ee.getAmount();
+				std::cout << "\nCategory: " << ee.getCategory();
+				std::cout << "\nDescription: " << ee.getDescription();
 				std::cout << "\n-----------------------------\n";
 			}
 

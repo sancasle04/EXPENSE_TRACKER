@@ -283,8 +283,8 @@ int main()
 	std::string choicestream;
 	int choice = 0;
 	int next_id = 1;
-
-	while (true)
+	bool state = true;
+	while (state)
 	{
 		std::cout << "\n========== EXPENSE TRACKER ==========\n";
 		std::cout << "1. Add Expense\n";
@@ -374,50 +374,80 @@ int main()
 		// 3. SEARCH BY ID
 		// ==================================
 
-		case 3:
-		{
+		// 3. SEARCH BY ID
+        case 3:
+        {
+			std::string id;
+            int id_topass;
 
-			int id;
+    std::cout << "Enter ID of the expense: ";
+    std::cin >> id;
 
-			std::cout << "Enter ID of the expense: ";
-			std::cin >> id;
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-			manager.searchIds(id);
-			break;
-			
-		}
-		case 4:
-		{
-			int id;
+    id_topass = cin_check(id);
 
-			std::cout << "Enter ID to delete: ";
-			std::cin >> id;
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            manager.deleteIds(id);
-            break;
-			
-		}
-		case 5:
-		{
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-			int id = 0;
+    if (id_topass <= 0)
+    {
+        std::cout << "INVALID ID\n";
+        break;
+    }
 
-			std::cout << "ENTER THE ID: ";
-			std::cin >> id;
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            manager.updateIds(id);
-            break;
-		}
+    manager.searchIds(id_topass);
+    break;
+}
 
-		case 6:
-		{
-			std::cout << "Goodbye!\n";
-			return 0;
-		}
+// 4. DELETE BY ID
+case 4:
+{
+    std::string id;
+    int id_topass;
+
+    std::cout << "Enter ID to delete: ";
+    std::cin >> id;
+
+    id_topass = cin_check(id);
+
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    if (id_topass <= 0)
+    {
+        std::cout << "INVALID ID\n";
+        break;
+    }
+
+    manager.deleteIds(id_topass);
+    break;
+}
+
+// 5. UPDATE BY ID
+case 5:
+{
+    std::string id;
+    int id_topass;
+
+    std::cout << "ENTER THE ID: ";
+    std::cin >> id;
+
+    id_topass = cin_check(id);
+
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    if (id_topass <= 0)
+    {
+        std::cout << "INVALID ID\n";
+        break;
+    }
+
+    manager.updateIds(id_topass);
+    break;
+}
+case 6:{std::cout<<"EXITING\n";
+	    state = false;}
 		case 7:
 		{
 			manager.expenses_stat();
-			
+			break;
 		}
 	}
 }

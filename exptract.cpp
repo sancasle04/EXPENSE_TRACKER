@@ -110,8 +110,6 @@ void searchIds(int id)
 			{
 				std::cout << "EXPENSE NOT FOUND\n";
 			}
-
-			return;
 		
 }
 void deleteIds(int id)
@@ -136,7 +134,6 @@ void deleteIds(int id)
 	{
 		std::cout << "ID NOT FOUND\n";
 	}
-	return;
 	
 }
 void updateIds(int id)
@@ -204,27 +201,84 @@ void updateIds(int id)
 			{
 				std::cout << "NO SUCH ID\n";
 			}
+}
+void expenses_stat() const
+{
+    if (expenses.empty())
+    {
+        std::cout << "NO EXPENSES RECORDED.\n";
+        return;
+    }
 
-			return;
+    double total = 0;
+    double highest = expenses[0].getAmount();
+    double lowest = expenses[0].getAmount();
+
+    std::unordered_set<std::string> categories;
+
+    // Calculate total, highest, lowest and unique categories
+    for (const Expense& ee : expenses)
+    {
+        double amount = ee.getAmount();
+
+        total += amount;
+
+        if (amount > highest)
+            highest = amount;
+
+        if (amount < lowest)
+            lowest = amount;
+
+        categories.insert(ee.getCategory());
+    }
+
+    double average = total / expenses.size();
+
+    // Display general statistics
+    std::cout << "\n========== EXPENSE STATISTICS ==========\n";
+
+    std::cout << "Total Spending: " << total << '\n';
+    std::cout << "Average Expense: " << average << '\n';
+    std::cout << "Highest Expense: " << highest << '\n';
+    std::cout << "Lowest Expense: " << lowest << '\n';
+    std::cout << "Unique Categories: " << categories.size() << '\n';
+
+    // Calculate category-wise spending
+    std::cout << "\n========== CATEGORY-WISE SPENDING ==========\n";
+
+    for (const std::string& category : categories)
+    {
+        double category_total = 0;
+
+        for (const Expense& ee : expenses)
+        {
+            if (ee.getCategory() == category)
+            {
+                category_total += ee.getAmount();
+            }
+        }
+
+        std::cout << category << ": " << category_total << '\n';
+    }
+
+    std::cout << "===========================================\n";
 }
 };
-int cin_check(std::string& choicestream)
+int cin_check(std::string choicechecker)
 {
-	int choices = 0;
-	std::stringstream cinchecker(choicestream);
-	if(!(cinchecker >> choices) ||
-	        (cinchecker >> std::ws, !cinchecker.eof()))
-	{
-		std::cout<<"INVALID I/P";
-		return 0;
-	}
-	else {
-		return choices;
-	}
+    std::stringstream ss(choicechecker);
+    int cin_value = 0;
+
+    if (!(ss >> cin_value) || (ss >> std::ws, !ss.eof()))
+    {
+        return 0;
+    }
+
+    return cin_value;
 }
 int main()
 {
-	Expense expense{};
+	
 	ExpenseManager manager;
 	std::string choicestream;
 	int choice = 0;
@@ -257,6 +311,7 @@ int main()
 
 		case 1:
 		{
+			Expense expense{};
 			expense.setId(next_id);
 
 			std::cout << "Enter date: ";
@@ -328,6 +383,7 @@ int main()
 			std::cin >> id;
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			manager.searchIds(id);
+			break;
 			
 		}
 		case 4:
@@ -338,6 +394,7 @@ int main()
 			std::cin >> id;
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             manager.deleteIds(id);
+            break;
 			
 		}
 		case 5:
@@ -349,6 +406,7 @@ int main()
 			std::cin >> id;
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             manager.updateIds(id);
+            break;
 		}
 
 		case 6:
@@ -357,141 +415,12 @@ int main()
 			return 0;
 		}
 		case 7:
-			int choice_submenu;
-
-			while (true)
-			{
-				std::cout << "\n========== EXPENSE STATISTICS ==========\n";
-				std::cout << "1. Total Expenses\n";
-				std::cout << "2. Average Expense\n";
-				std::cout << "3. Highest Expense\n";
-				std::cout << "4. Lowest Expense\n";
-				std::cout << "5. Category Count\n";
-				std::cout << "6. Total Spending by Category\n";
-				std::cout << "7. Back to Main Menu\n";
-
-				std::cout << "Enter choice: ";
-				std::cin >> choice_submenu;
-
-				if (choice_submenu == 7)
-				{
-					break;
-				}
-				double total = 0;
-
-				for (std::size_t i = 0; i < expenses.size(); i++)
-				{
-					total += expenses[i].getAmount();
-				}
-
-
-				double avg = total / expenses.size();
-
-
-				double highest = expenses[0].getAmount();
-				double lowest = expenses[0].getAmount();
-
-				for (std::size_t i = 1; i < expenses.size(); i++)
-				{
-					if (expenses[i].getAmount() > highest)
-					{
-						highest = expenses[i].getAmount();
-					}
-
-					if (expenses[i].getAmount()<lowest)
-					{
-						lowest = expenses[i].getAmount();
-					}
-				}
-
-
-
-				std::unordered_set<std::string> cc;
-
-				for (std::size_t i = 0; i < expenses.size(); i++)
-				{
-					cc.insert(expenses[i].getCategory());
-				}
-				switch (choice_submenu)
-				{
-
-
-				case 1:
-				{
-					std::cout << "Total Expenses: " << total << "\n";
-					break;
-				}
-
-
-
-				case 2:
-				{
-					std::cout << "Average Expense: " << avg << "\n";
-					break;
-				}
-
-
-
-				case 3:
-				{
-					std::cout << "Highest Expense: " << highest << "\n";
-					break;
-				}
-
-
-
-				case 4:
-				{
-					std::cout << "Lowest Expense: " << lowest << "\n";
-					break;
-				}
-
-				case 5:
-				{
-					std::cout << "Category Count: " << cc.size() << "\n";
-					break;
-				}
-
-				case 6:
-				{
-					std::cout << "\nCategory\tTotal Spending\n";
-					std::cout << "-----------------------------\n";
-
-					for (const std::string& cy : cc)
-					{
-						double value = 0;
-
-						for (std::size_t i = 0; i < expenses.size(); i++)
-						{
-							if (cy == expenses[i].getCategory())
-							{
-								value += expenses[i].getAmount();
-							}
-						}
-
-						std::cout << cy << "\t\t" << value << "\n";
-					}
-
-					break;
-				}
-
-				default:
-				{
-					std::cout << "INVALID SUBMENU CHOICE!\n";
-					break;
-				}
-				}
-			}
-			break;
-		}
-		default:
 		{
-			std::cout << "INVALID CHOICE!\n";
-			break;
-		}
+			manager.expenses_stat();
+			
 		}
 	}
-
+}
 	return 0;
 }
 

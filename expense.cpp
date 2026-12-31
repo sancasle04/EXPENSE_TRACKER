@@ -80,9 +80,63 @@ void saveto_file()
 	 file << "ID  |  DATE  |  AMOUNT  | CATECORGY  | DESCRIPTION \n";
 	for (const Expense& expense : expenses)
 	{
-		file<<expense.getId()<<" |"<<expense.getDate()<<" |"<<expense.getAmount()<<" |"<<expense.getCategory()<<" |"<<expense.getDescription()<<"\n";
+		file<<expense.getId()<<"| "<<expense.getDate()<<"| "<<expense.getAmount()<<"| "<<expense.getCategory()<<"| "<<expense.getDescription()<<"\n";
 	}
 	file.close();
+}
+int load_from_file()
+{
+	expenses.clear(); 
+	int max_id = 0;
+	std::string header;
+	std::string metadata;
+	std::string line;
+	
+	std::ifstream file("expense.txt");
+	
+	if (!file.is_open())
+	{
+		std::cout<<"FILE CANNOT BE OPENED";
+		return 1;
+	}
+	
+	std::getline(file,header);
+	std::getline(file,metadata);
+	
+	while(std::getline(file,line))
+	{
+		Expense expense;
+		std::stringstream ss(line);
+		std::string field;
+		
+		
+		std::getline(ss,field,'|');
+		int id = std::stoi(field);//ids
+		expense.setId(id); 
+		
+		ss >> std::ws;
+		std::getline(ss,field,'|'); //date;
+		expense.setDate(field);
+		
+		ss >> std::ws;
+		std::getline(ss,field,'|');//amount;
+        double amount = std::stod(field);
+        expense.setAmount(amount);
+        
+        ss >> std::ws;
+		std::getline(ss,field,'|');//catecory;
+		expense.setCategory(field);
+		
+		ss >> std::ws;
+		std::getline(ss,field,'|');//description;
+		expense.setDescription(field);
+		 
+		expenses.push_back(expense);
+		if (id > max_id)
+		{max_id = id;}
+       
+}
+return max_id+1;
 }
 void display_expense() const
 {
@@ -299,7 +353,7 @@ int main()
 	ExpenseManager manager;
 	std::string choicestream;
 	int choice = 0;
-	int next_id = 1;
+	int next_id = manager.load_from_file();
 	bool state = true;
 	while (state)
 	{

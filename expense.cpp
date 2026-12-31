@@ -111,7 +111,19 @@ int load_from_file()
 		
 		
 		std::getline(ss,field,'|');
-		int id = std::stoi(field);//ids
+		int id;
+		std::size_t pos;
+		try
+		{
+		id = std::stoi(field,&pos);}//ids
+		catch (const std::exception& e)
+		{
+			continue;
+		}
+		if (pos !=field.length())
+		{
+			continue;
+		}
 		expense.setId(id); 
 		
 		ss >> std::ws;
@@ -120,7 +132,19 @@ int load_from_file()
 		
 		ss >> std::ws;
 		std::getline(ss,field,'|');//amount;
-        double amount = std::stod(field);
+		double amount;
+		try
+		{
+        amount = std::stod(field,&pos);
+        }
+        catch (const std::exception& e)
+        {
+        continue;
+        }
+        if (pos != field.length())
+        {
+			continue;
+		}
         expense.setAmount(amount);
         
         ss >> std::ws;
@@ -517,7 +541,8 @@ case 5:
     break;
 }
 case 6:{std::cout<<"EXITING\n";
-	    state = false;}
+	    state = false;
+	    break;}
 		case 7:
 		{
 			manager.expenses_stat();

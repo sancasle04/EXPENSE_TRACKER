@@ -5,6 +5,7 @@
 #include <unordered_set>
 #include <cstddef>
 #include <limits>
+#include <fstream>
 
 class Expense
 {
@@ -66,6 +67,22 @@ public:
 void add_expense(const Expense& expense)
 {
 	expenses.push_back(expense);
+}
+void saveto_file()
+{
+	std::ofstream file("expense.txt",std::ios::out);
+	if (!file.is_open())
+	{std::cout<<"ERROR OPENING FILE";
+	 return;
+	 }
+	 
+	 file << "EXPENSE_TRACKER\n";
+	 file << "ID  |  DATE  |  AMOUNT  | CATECORGY  | DESCRIPTION \n";
+	for (const Expense& expense : expenses)
+	{
+		file<<expense.getId()<<" |"<<expense.getDate()<<" |"<<expense.getAmount()<<" |"<<expense.getCategory()<<" |"<<expense.getDescription()<<"\n";
+	}
+	file.close();
 }
 void display_expense() const
 {
@@ -351,6 +368,7 @@ int main()
             std::cin >> description_input;
             expense.setDescription(description_input);
             manager.add_expense(expense);
+            manager.saveto_file();
 			
 			next_id++;
 			std::cout << "Expense added successfully!\n";
@@ -417,6 +435,7 @@ case 4:
     }
 
     manager.deleteIds(id_topass);
+    manager.saveto_file();
     break;
 }
 
@@ -440,6 +459,7 @@ case 5:
     }
 
     manager.updateIds(id_topass);
+    manager.saveto_file();
     break;
 }
 case 6:{std::cout<<"EXITING\n";

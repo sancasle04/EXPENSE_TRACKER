@@ -210,147 +210,153 @@ public:
 
     // Load expenses from file
 
-    int load_from_file()
+int load_from_file()
+{
+    expenses.clear();
+
+    int max_id = 0;
+
+    std::string header;
+    std::string metadata;
+    std::string line;
+
+    std::ifstream file("expense.txt");
+
+    if (!file.is_open())
     {
-        expenses.clear();
-
-        int max_id = 0;
-
-        std::string header;
-        std::string metadata;
-        std::string line;
-
-        std::ifstream file("expense.txt");
-
-        if (!file.is_open())
-        {
-            std::cout << "FILE CANNOT BE OPENED\n";
-            return 1;
-        }
-
-        std::getline(file, header);
-        std::getline(file, metadata);
-
-        while (std::getline(file, line))
-        {
-            Expense expense;
-            std::stringstream ss(line);
-            std::string field;
-
-            // Read ID
-
-            std::getline(ss, field, '|');
-
-            int id;
-            std::size_t pos;
-
-            try
-            {
-                id = std::stoi(field, &pos);
-            }
-            catch (const std::exception&)
-            {
-                continue;
-            }
-
-            if (pos != field.length())
-                continue;
-
-            if (id <= 0)
-                continue;
-
-            // Check duplicate ID
-
-            bool duplicate = false;
-
-            for (const Expense& ee : expenses)
-            {
-                if (ee.getId() == id)
-                {
-                    duplicate = true;
-                    break;
-                }
-            }
-
-            if (duplicate)
-                continue;
-
-            expense.setId(id);
-
-            // Read date
-
-            ss >> std::ws;
-            std::getline(ss, field, '|');
-
-            if (!is_valid_date(field))
-            {
-                std::cout << "INVALID DATE\n";
-                continue;
-            }
-
-            expense.setDate(field);
-
-            // Read amount
-
-            ss >> std::ws;
-            std::getline(ss, field, '|');
-
-            double amount;
-
-            try
-            {
-                amount = std::stod(field, &pos);
-            }
-            catch (const std::exception&)
-            {
-                continue;
-            }
-
-            if (pos != field.length())
-                continue;
-
-            if (amount <= 0)
-                continue;
-
-            expense.setAmount(amount);
-
-            // Read category
-
-            ss >> std::ws;
-            std::getline(ss, field, '|');
-
-            if (field.empty())
-                continue;
-
-            expense.setCategory(field);
-
-            // Read description
-
-            ss >> std::ws;
-            std::getline(ss, field, '|');
-
-            if (field.empty())
-                continue;
-
-            expense.setDescription(field);
-
-            // Check for extra data
-
-            ss >> std::ws;
-
-            if (ss.peek() != std::char_traits<char>::eof())
-                continue;
-
-            // Store valid expense
-
-            expenses.push_back(expense);
-
-            if (id > max_id)
-                max_id = id;
-        }
-
-        return max_id + 1;
+        std::cout << "FILE CANNOT BE OPENED\n";
+        return 1;
     }
+
+    // Validate file header
+
+    if (!std::getline(file, header) || !std::getline(file, metadata))
+    {
+        std::cout << "INVALID FILE FORMAT\n";
+        return 1;
+    }
+
+    if (header != "EXPENSE_TRACKER")
+    {
+        std::cout << "INVALID FILE HEADER\n";
+        return 1;
+    }
+
+    // Read expense records
+
+    while (std::getline(file, line))
+    {
+        Expense expense;
+        std::stringstream ss(line);
+        std::string field;
+
+        // Read ID
+
+        if (!std::getline(ss, field, '|'))
+            continue;
+
+        int id;
+        std::size_t pos;
+
+        try
+        {
+            id = std::stoi(field, &pos);
+        }
+        catch (const std::exception&)
+        {
+            continue;
+        }
+
+        if (pos != field.length() || id <= 0)
+            continue;
+
+        // Check duplicate ID
+
+        bool duplicate = false;
+
+        for (const Expense& ee : expenses)
+        {
+            if (ee.getId() == id)
+            {
+                duplicate = true;
+                break;
+            }
+        }
+
+        if (duplicate)
+            continue;
+
+        expense.setId(id);
+
+        // Read date
+
+        if (!std::getline(ss >> std::ws, field, '|'))
+            continue;
+
+        if (!is_valid_date(field))
+            continue;
+
+        expense.setDate(field);
+
+        // Read amount
+
+        if (!std::getline(ss >> std::ws, field, '|'))
+            continue;
+
+        double amount;
+
+        try
+        {
+            amount = std::stod(field, &pos);
+        }
+        catch (const std::exception&)
+        {
+            continue;
+        }
+
+        if (pos != field.length() || amount <= 0)
+            continue;
+
+        expense.setAmount(amount);
+
+        // Read category
+
+        if (!std::getline(ss >> std::ws, field, '|'))
+            continue;
+
+        if (field.empty())
+            continue;
+
+        expense.setCategory(field);
+
+        // Read description
+
+        if (!std::getline(ss >> std::ws, field, '|'))
+            continue;
+
+        if (field.empty())
+            continue;
+
+        expense.setDescription(field);
+
+        // Check for extra data
+
+        ss >> std::ws;
+
+        if (ss.peek() != std::char_traits<char>::eof())
+            continue;
+
+        // Store valid expense
+
+        expenses.push_back(expense);
+
+        if (id > max_id)
+            max_id = id;
+    }
+
+    return max_id + 1;
+}
+
 
     // Display all expenses
 

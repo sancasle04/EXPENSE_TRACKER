@@ -212,7 +212,7 @@ public:
 			{
 				continue;
 			}
-			if (id< =0)
+			if (id<=0)
 			{continue;} 
 			bool duplicate = false;
 			for (const Expense& ee : expenses)
@@ -232,7 +232,9 @@ if (duplicate)
 
 			ss >> std::ws;
 			std::getline(ss,field,'|'); //date;
-			//if  (!valid 
+			if(!is_valid_date(field))
+			{ std::cout<<"INVALID DATE";
+				continue;} 
 			expense.setDate(field);
 
 			ss >> std::ws;
@@ -250,15 +252,35 @@ if (duplicate)
 			{
 				continue;
 			}
+			if (amount <= 0)
+{
+    continue;
+}
 			expense.setAmount(amount);
 
-			ss >> std::ws;
-			std::getline(ss,field,'|');//catecory;
-			expense.setCategory(field);
+	ss >> std::ws;
+std::getline(ss, field, '|'); // category
 
-			ss >> std::ws;
-			std::getline(ss,field,'|');//description;
-			expense.setDescription(field);
+if (field.empty())
+{
+    continue;
+}
+expense.setCategory(field);
+
+ss >> std::ws;
+std::getline(ss, field, '|'); // description
+
+if (field.empty())
+{
+    continue;
+}
+expense.setDescription(field);
+ss >> std::ws; //removes leftover whitespaces
+
+if (ss.peek() != std::char_traits<char>::eof()) //peeks at without consuming the data while nxt one represent eof;
+{
+    continue;
+}
 
 			expenses.push_back(expense);
 			if (id > max_id)

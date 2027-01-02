@@ -1,17 +1,31 @@
-
 import customtkinter as ctk
+from dashboard import build_dashboard
 
-# Appearance
-ctk.set_appearance_mode("dark")
-ctk.set_default_color_theme("blue")
 
-# Main window
+# ==========================
+# APPEARANCE
+# ==========================
+
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("green")
+
+
+#15172B# ==========================
+# MAIN WINDOW
+# ==========================
+
 app = ctk.CTk()
+
 app.title("Expense Tracker")
 app.geometry("1100x700")
-app.configure(fg_color="#0D1020")
+app.minsize(900, 600)
+app.configure(fg_color="#15172B")
 
-# Sidebar
+
+# ==========================
+# SIDEBAR
+# ==========================
+
 sidebar = ctk.CTkFrame(
     app,
     width=260,
@@ -21,29 +35,50 @@ sidebar = ctk.CTkFrame(
     border_color="#6545C4"
 )
 
-sidebar.pack(side="left", fill="y", padx=10, pady=10)
-sidebar.pack_propagate(False)
+sidebar.pack(
+    side="left",
+    fill="y",
+    padx=10,
+    pady=10
+)
 
-# Logo
+sidebar.pack_propagate(False)
+#frames can adjust its requested size based on the widget inside it making it false - disabling this feature
+
+
+
+# ==========================
+# LOGO
+# ==========================
+
 logo = ctk.CTkLabel(
     sidebar,
     text="◈",
     font=("Arial", 55, "bold"),
     text_color="#986BFF"
 )
-#logo.place(x=80,y=100) to place it wherever i want 
-logo.pack(pady=(30, 5)) #when using pack changing one positon can influence another as well 
 
-# Application title
+logo.pack(pady=(30, 5))
+
+
+# ==========================
+# APPLICATION TITLE
+# ==========================
+
 title = ctk.CTkLabel(
     sidebar,
     text="EXPENSE\nTRACKER",
     font=("Arial", 25, "bold"),
     text_color="#986BFF"
 )
+
 title.pack(pady=(0, 40))
 
-# Navigation buttons
+
+# ==========================
+# NAVIGATION BUTTONS
+# ==========================
+
 dashboard_btn = ctk.CTkButton(
     sidebar,
     text="⌂   Dashboard",
@@ -52,9 +87,15 @@ dashboard_btn = ctk.CTkButton(
     fg_color="#5836A8",
     hover_color="#704BC5",
     font=("Arial", 15, "bold"),
-    anchor="w"
+    anchor="e"
 )
-dashboard_btn.pack(fill="x", padx=20, pady=6)
+
+dashboard_btn.pack(
+    fill="x",
+    padx=20,
+    pady=6
+)
+
 
 transactions_btn = ctk.CTkButton(
     sidebar,
@@ -66,7 +107,13 @@ transactions_btn = ctk.CTkButton(
     font=("Arial", 15),
     anchor="w"
 )
-transactions_btn.pack(fill="x", padx=20, pady=6)
+
+transactions_btn.pack(
+    fill="x",
+    padx=20,
+    pady=6
+)
+
 
 statistics_btn = ctk.CTkButton(
     sidebar,
@@ -78,7 +125,13 @@ statistics_btn = ctk.CTkButton(
     font=("Arial", 15),
     anchor="w"
 )
-statistics_btn.pack(fill="x", padx=20, pady=6)
+
+statistics_btn.pack(
+    fill="x",
+    padx=20,
+    pady=6
+)
+
 
 settings_btn = ctk.CTkButton(
     sidebar,
@@ -90,15 +143,30 @@ settings_btn = ctk.CTkButton(
     font=("Arial", 15),
     anchor="w"
 )
-settings_btn.pack(fill="x", padx=20, pady=6)
 
-# Footer
-footer_dev =ctk.CTkFrame(
+settings_btn.pack(
+    fill="x",
+    padx=20,
+    pady=6
+)
+
+
+# ==========================
+# SIDEBAR FOOTER
+# ==========================
+
+footer_dev = ctk.CTkFrame(
     sidebar,
     fg_color="#15172B",
     corner_radius=12
 )
-footer_dev.pack(side="bottom", fill="x", padx=18, pady=25)
+
+footer_dev.pack(
+    side="bottom",
+    fill="x",
+    padx=18,
+    pady=10
+)
 
 footer_dev_text = ctk.CTkLabel(
     footer_dev,
@@ -106,14 +174,22 @@ footer_dev_text = ctk.CTkLabel(
     font=("Arial", 10),
     text_color="#C4B5FD"
 )
-footer_dev_text.pack(pady=25)
+
+footer_dev_text.pack(pady=15)
+
 
 footer = ctk.CTkFrame(
     sidebar,
     fg_color="#20223D",
     corner_radius=12
 )
-footer.pack(side="bottom", fill="x", padx=18, pady=25)
+
+footer.pack(
+    side="bottom",
+    fill="x",
+    padx=18,
+    pady=10
+)
 
 footer_text = ctk.CTkLabel(
     footer,
@@ -121,14 +197,36 @@ footer_text = ctk.CTkLabel(
     font=("Arial", 15),
     text_color="#C4B5FD"
 )
-footer_text.pack(pady=25)
 
-# Main content placeholder
+footer_text.pack(pady=20)
+
+
+# ==========================
+# MAIN CONTENT
+# ==========================
+
 mainbar = ctk.CTkFrame(
     app,
     fg_color="#0D1020",
     corner_radius=0
 )
-mainbar.pack(side="right", fill="both", expand=True)
+
+mainbar.pack(
+    side="right",
+    fill="both",
+    expand=True
+)
+
+
+# ==========================
+# DASHBOARD
+# ==========================
+
+build_dashboard(mainbar)
+
+
+# ==========================
+# RUN APPLICATION
+# ==========================
 
 app.mainloop()
